@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f6fb">
+    <title>GCS File Upload</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Cloudline home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M7.1 18.1h10.1a4.1 4.1 0 0 0 .4-8.2A5.8 5.8 0 0 0 6.4 8.8a4.7 4.7 0 0 0 .7 9.3Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 11.5v7m0-7-2.4 2.4m2.4-2.4 2.4 2.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>cloudline<span class="brand-period">.</span></span>
+        </a>
+        <span class="topbar-label"><span class="status-dot"></span> Secure file transfer</span>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">GOOGLE CLOUD STORAGE</p>
+        <h1 id="page-title">Upload a file</h1>
+        <p class="intro-copy">Send a file directly to your cloud storage destination.</p>
+      </section>
+
+      <section class="upload-card" aria-label="File upload">
+        <form id="upload-form">
+          <label class="field-label" for="file-input">Your file</label>
+          <label class="dropzone" id="dropzone" for="file-input" tabindex="0">
+            <input id="file-input" name="file" type="file" required>
+            <span class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 15V4m0 0L8 8m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="dropzone-title" id="file-prompt">Choose a file <span>or drag it here</span></span>
+            <span class="dropzone-hint" id="file-hint">Any file type · Large files supported</span>
+          </label>
+
+          <div class="selected-file" id="selected-file" hidden>
+            <span class="file-type-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10l-7-7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M13 3v7h7M8 15h8m-8 3h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="file-metadata">
+              <span class="file-name" id="file-name"></span>
+              <span class="file-size" id="file-size"></span>
+            </span>
+            <button class="remove-file" id="remove-file" type="button" aria-label="Remove selected file" title="Remove file">×</button>
+          </div>
+
+          <label class="field-label destination-label" for="destination-input">Destination in GCS</label>
+          <div class="input-wrap">
+            <span class="input-prefix" aria-hidden="true">gs://</span>
+            <input id="destination-input" name="destination_blob_name" type="text" required autocomplete="off" spellcheck="false" placeholder="folder/filename.ext">
+          </div>
+          <p class="field-help">Enter the folder and file name, for example <code>uploads/report.xml</code>.</p>
+
+          <div class="api-key-field">
+            <label class="field-label" for="api-key-input">API key</label>
+            <input id="api-key-input" name="api_key" type="password" required autocomplete="off" placeholder="Enter your X-API-Key">
+            <p class="field-help">Used only for this request and not saved in your browser.</p>
+          </div>
+
+          <div class="notice">
+            <span class="notice-icon" aria-hidden="true">i</span>
+            <p>Large uploads need a stable connection. This API does not support resumable uploads, so an interrupted transfer must be started again. The API URL uses HTTP; only send API keys over a trusted network until HTTPS is enabled.</p>
+          </div>
+
+          <button class="submit-button" id="submit-button" type="submit">
+            <span id="submit-label">Upload to GCS</span>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4.2 10h11.6m0 0-4.4-4.4m4.4 4.4-4.4 4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </form>
+
+        <section class="transfer-panel" id="transfer-panel" aria-live="polite" hidden>
+          <div class="transfer-heading">
+            <div>
+              <p class="transfer-state" id="transfer-state">Uploading file</p>
+              <p class="transfer-detail" id="transfer-detail"></p>
+            </div>
+            <span class="percent" id="transfer-percent">0%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+            <span class="progress-fill" id="progress-fill"></span>
+          </div>
+          <button class="cancel-button" id="cancel-button" type="button">Cancel upload</button>
+          <div class="result-box" id="result-box" hidden></div>
+        </section>
+      </section>
+
+      <footer class="footer">
+        <span><span class="footer-lock" aria-hidden="true">⌑</span> Your file is sent directly to the configured upload API.</span>
+        <span>Powered by Google Cloud Storage</span>
+      </footer>
+    </main>
+  </body>
+</html>
