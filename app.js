@@ -1,4 +1,4 @@
-const API_URL = "http://35.208.157.211:8000/upload_gcs";
+const API_URL = (import.meta.env.VITEAPIURL || "").trim();
 
 const form = document.querySelector("#upload-form");
 const fileInput = document.querySelector("#file-input");
@@ -148,6 +148,14 @@ form.addEventListener("submit", (event) => {
   const apiKey = apiKeyInput.value.trim();
 
   if (!file || !destination || !apiKey || activeRequest) return;
+
+  if (!API_URL) {
+    transferPanel.hidden = false;
+    transferState.textContent = "API not configured";
+    transferDetail.textContent = "Set VITEAPIURL to the upload endpoint URL in your environment.";
+    showResult("The upload endpoint is missing. Configure VITEAPIURL and restart or redeploy the app.", true);
+    return;
+  }
 
   resultBox.hidden = true;
   transferPanel.hidden = false;
