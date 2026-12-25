@@ -1,4 +1,4 @@
-const API_URL = (import.meta.env.VITEAPIURL || "").trim();
+const API_URL = (window.CLOUDLINE_CONFIG?.apiUrl || import.meta.env.VITEAPIURL || "").trim();
 
 const form = document.querySelector("#upload-form");
 const fileInput = document.querySelector("#file-input");

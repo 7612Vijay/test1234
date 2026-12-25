@@ -1,0 +1,1 @@
+window.CLOUDLINE_CONFIG = {};
