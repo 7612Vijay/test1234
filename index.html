@@ -65,15 +65,9 @@
           </div>
           <p class="field-help">Enter the folder and file name, for example <code>uploads/report.xml</code>.</p>
 
-          <div class="api-key-field">
-            <label class="field-label" for="api-key-input">API key</label>
-            <input id="api-key-input" name="api_key" type="password" required autocomplete="off" placeholder="Enter your X-API-Key">
-            <p class="field-help">Used only for this request and not saved in your browser.</p>
-          </div>
-
           <div class="notice">
             <span class="notice-icon" aria-hidden="true">i</span>
-            <p>Large uploads need a stable connection. This API does not support resumable uploads, so an interrupted transfer must be started again. The API URL uses HTTP; only send API keys over a trusted network until HTTPS is enabled.</p>
+            <p>The API key is delivered to the browser and is visible to users. Do not use a private shared secret with this frontend. HTTPS pages also require an HTTPS API URL.</p>
           </div>
 
           <button class="submit-button" id="submit-button" type="submit">

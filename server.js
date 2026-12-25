@@ -30,6 +30,7 @@ const server = createServer((request, response) => {
   if (pathname === "/config.js") {
     const config = `window.CLOUDLINE_CONFIG = ${JSON.stringify({
       apiUrl: process.env.VITEAPIURL || "",
+      apiKey: process.env.VITE_API_KEY || "",
     })};`;
     response.writeHead(200, {
       "Cache-Control": "no-store",

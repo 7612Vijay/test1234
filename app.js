@@ -1,9 +1,14 @@
-const API_URL = (window.CLOUDLINE_CONFIG?.apiUrl || import.meta.env.VITEAPIURL || "").trim();
+const configuredApiUrl = (window.CLOUDLINE_CONFIG?.apiUrl || import.meta.env.VITEAPIURL || "").trim().replace(/\/+$/, "");
+const API_URL = configuredApiUrl
+  ? configuredApiUrl.endsWith("/upload_gcs")
+    ? configuredApiUrl
+    : `${configuredApiUrl}/upload_gcs`
+  : "";
+const API_KEY = (window.CLOUDLINE_CONFIG?.apiKey || import.meta.env.VITE_API_KEY || "").trim();
 
 const form = document.querySelector("#upload-form");
 const fileInput = document.querySelector("#file-input");
 const destinationInput = document.querySelector("#destination-input");
-const apiKeyInput = document.querySelector("#api-key-input");
 const dropzone = document.querySelector("#dropzone");
 const selectedFilePanel = document.querySelector("#selected-file");
 const fileNameLabel = document.querySelector("#file-name");
@@ -59,7 +64,6 @@ function setBusy(isBusy) {
   submitButton.disabled = isBusy;
   fileInput.disabled = isBusy;
   destinationInput.disabled = isBusy;
-  apiKeyInput.disabled = isBusy;
   document.querySelector("#remove-file").disabled = isBusy;
   submitLabel.textContent = isBusy ? "Uploading…" : "Upload to GCS";
   cancelButton.hidden = !isBusy;
@@ -145,15 +149,17 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
   const file = fileInput.files[0];
   const destination = destinationInput.value.trim();
-  const apiKey = apiKeyInput.value.trim();
 
-  if (!file || !destination || !apiKey || activeRequest) return;
+  if (!file || !destination || activeRequest) return;
 
-  if (!API_URL) {
+  if (!API_URL || !API_KEY) {
     transferPanel.hidden = false;
     transferState.textContent = "API not configured";
-    transferDetail.textContent = "Set VITEAPIURL to the upload endpoint URL in your environment.";
-    showResult("The upload endpoint is missing. Configure VITEAPIURL and restart or redeploy the app.", true);
+    transferDetail.textContent = "Set the API URL and API key in the environment.";
+    showResult(
+      `Missing ${!API_URL ? "VITEAPIURL" : "VITE_API_KEY"}. Configure it in the environment and restart or redeploy the app.`,
+      true,
+    );
     return;
   }
 
@@ -171,7 +177,7 @@ form.addEventListener("submit", (event) => {
   const request = new XMLHttpRequest();
   activeRequest = request;
   request.open("POST", API_URL);
-  request.setRequestHeader("X-API-Key", apiKey);
+  request.setRequestHeader("X-API-Key", API_KEY);
   request.timeout = 0;
 
   request.upload.addEventListener("progress", (progressEvent) => {
@@ -210,7 +216,7 @@ form.addEventListener("submit", (event) => {
   request.addEventListener("error", () => {
     transferState.textContent = "Connection error";
     transferDetail.textContent = "The API could not be reached. Check the connection and API CORS settings.";
-    showResult("The upload could not reach the API. If this page is hosted on HTTPS, the browser may also block this HTTP API as mixed content.", true);
+    showResult("The API could not be reached. HTTPS pages cannot send uploads to an HTTP API; use an HTTPS API URL and allow this app's origin through CORS.", true);
   });
 
   request.addEventListener("abort", () => {

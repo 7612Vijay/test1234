@@ -1,1 +1,1 @@
-window.CLOUDLINE_CONFIG = {};
+window.CLOUDLINE_CONFIG = { apiUrl: "", apiKey: "" };
